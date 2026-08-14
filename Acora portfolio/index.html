@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>ACORA — 3D Bottle Reveal</title>
+
+
+<!-- =====================================
+     REFRESH → INDEX PAGE
+===================================== -->
+
+<script>
+
+const navigation =
+    performance.getEntriesByType("navigation")[0];
+
+if (
+    navigation &&
+    navigation.type === "reload"
+) {
+
+    window.location.replace("index.html");
+
+}
+
+</script>
+
+
+<!-- =====================================
+     GOOGLE FONT
+===================================== -->
+
+<link
+    href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+>
+
+
+<style>
+
+/* =====================================
+   ROOT
+===================================== */
+
+:root {
+
+    --ink: #1c1a17;
+
+    --muted: #5f635b;
+
+    --cream: #f4f1e8;
+
+}
+
+
+/* =====================================
+   RESET
+===================================== */
+
+* {
+
+    box-sizing: border-box;
+
+}
+
+
+html,
+body {
+
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    color: var(--ink);
+
+    font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+
+    background:
+        radial-gradient(
+            circle at 50% 45%,
+            #f4eee7 0%,
+            #e8ded3 35%,
+            #d5c8bb 70%,
+            #c4b5a5 100%
+        );
+
+}
+
+/* =====================================
+   PREMIUM BACKGROUND
+===================================== */
+
+body {
+
+    background:
+
+        radial-gradient(
+            circle at 50% 42%,
+            rgba(255,255,255,0.98) 0%,
+            rgba(246,243,234,0.95) 25%,
+            rgba(231,232,220,0.95) 58%,
+            rgba(204,211,200,1) 100%
+        );
+
+}
+
+
+/* =====================================
+   SOFT AMBIENT LIGHT
+===================================== */
+
+.ambient-glow {
+
+    position: fixed;
+
+    width: 600px;
+
+    height: 600px;
+
+    left: 50%;
+
+    top: 45%;
+
+    transform:
+        translate(-50%, -50%);
+
+    background:
+
+        radial-gradient(
+            circle,
+            rgba(255,255,255,0.85) 0%,
+            rgba(255,255,255,0.35) 35%,
+            rgba(255,255,255,0) 72%
+        );
+
+    filter: blur(25px);
+
+    pointer-events: none;
+
+    z-index: 0;
+
+}
+
+
+/* =====================================
+   SUBTLE BACKGROUND GLOW
+===================================== */
+
+.ambient-glow::after {
+
+    content: "";
+
+    position: absolute;
+
+    width: 350px;
+
+    height: 350px;
+
+    left: -180px;
+
+    top: 100px;
+
+    border-radius: 50%;
+
+    background:
+        rgba(214,224,208,0.35);
+
+    filter: blur(70px);
+
+}
+
+
+/* =====================================
+   LARGE ACORA WATERMARK
+===================================== */
+
+.brand-watermark {
+
+    position: fixed;
+
+    left: 50%;
+
+    top: 50%;
+
+    transform:
+        translate(-50%, -50%);
+
+    font-size:
+        clamp(
+            110px,
+            20vw,
+            320px
+        );
+
+    font-weight: 500;
+
+    letter-spacing: 0.08em;
+
+    color:
+        rgba(35,39,32,0.035);
+
+    white-space: nowrap;
+
+    pointer-events: none;
+
+    user-select: none;
+
+    z-index: 0;
+
+}
+
+
+/* =====================================
+   TOP BRAND
+===================================== */
+
+.top-brand {
+
+    position: fixed;
+
+    top: 30px;
+
+    left: 40px;
+
+    z-index: 20;
+
+    font-size: 18px;
+
+    font-weight: 500;
+
+    letter-spacing: 0.28em;
+
+    color: #292c27;
+
+}
+
+
+.top-brand span {
+
+    display: block;
+
+    margin-top: 5px;
+
+    font-size: 8px;
+
+    font-weight: 400;
+
+    letter-spacing: 0.24em;
+
+    opacity: 0.5;
+
+}
+
+
+/* =====================================
+   TOP RIGHT LABEL
+===================================== */
+
+.top-label {
+
+    position: fixed;
+
+    top: 34px;
+
+    right: 40px;
+
+    z-index: 20;
+
+    font-family:
+        "Space Mono",
+        monospace;
+
+    font-size: 8px;
+
+    letter-spacing: 0.16em;
+
+    color: #4c5048;
+
+    opacity: 0.55;
+
+}
+
+
+/* =====================================
+   SCROLL INDICATOR
+===================================== */
+
+.scroll-indicator {
+
+    position: fixed;
+
+    right: 40px;
+
+    bottom: 42px;
+
+    z-index: 20;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 10px;
+
+    color: #33372f;
+
+}
+
+
+.scroll-indicator span {
+
+    font-size: 8px;
+
+    letter-spacing: 0.25em;
+
+    writing-mode:
+        vertical-rl;
+
+    opacity: 0.55;
+
+}
+
+
+.scroll-line {
+
+    width: 1px;
+
+    height: 55px;
+
+    background:
+
+        linear-gradient(
+            to bottom,
+            rgba(40,40,35,0),
+            rgba(40,40,35,0.5),
+            rgba(40,40,35,0)
+        );
+
+    animation:
+        scrollPulse 2s
+        ease-in-out
+        infinite;
+
+}
+
+
+@keyframes scrollPulse {
+
+    0% {
+
+        transform:
+            scaleY(0.5);
+
+        transform-origin:
+            top;
+
+        opacity: 0.3;
+
+    }
+
+    50% {
+
+        transform:
+            scaleY(1);
+
+        transform-origin:
+            top;
+
+        opacity: 1;
+
+    }
+
+    100% {
+
+        transform:
+            scaleY(0.5);
+
+        transform-origin:
+            bottom;
+
+        opacity: 0.3;
+
+    }
+
+}
+
+
+/* =====================================
+   BOTTOM INFORMATION
+===================================== */
+
+.bottom-info {
+
+    position: fixed;
+
+    left: 40px;
+
+    bottom: 38px;
+
+    z-index: 20;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 18px;
+
+    font-size: 8px;
+
+    letter-spacing: 0.2em;
+
+    color: #383b34;
+
+    opacity: 0.6;
+
+}
+
+
+.bottom-info span:first-child {
+
+    font-family:
+        "Space Mono",
+        monospace;
+
+    opacity: 0.5;
+
+}
+
+
+/* =====================================
+   REVEAL SECTION
+===================================== */
+
+.reveal-section {
+
+    position: relative;
+
+    height: 300vh;
+
+    z-index: 1;
+
+}
+
+
+/* =====================================
+   STICKY 3D AREA
+===================================== */
+
+.reveal-sticky {
+
+    position: sticky;
+
+    top: 0;
+
+    width: 100%;
+
+    height: 100vh;
+
+    overflow: hidden;
+
+}
+
+
+/* =====================================
+   THREE.JS CANVAS
+===================================== */
+
+#canvasHost {
+
+    width: 100%;
+
+    height: 100%;
+
+    display: block;
+
+    position: relative;
+
+    z-index: 2;
+
+}
+
+
+/* =====================================
+   VIGNETTE
+===================================== */
+
+.reveal-sticky::after {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    pointer-events: none;
+
+    background:
+
+        radial-gradient(
+            ellipse at center,
+            transparent 45%,
+            rgba(40,42,35,0.055) 100%
+        );
+
+    z-index: 5;
+
+}
+
+
+/* =====================================
+   SOFT FLOOR GLOW
+===================================== */
+
+.reveal-sticky::before {
+
+    content: "";
+
+    position: absolute;
+
+    width: 420px;
+
+    height: 120px;
+
+    left: 50%;
+
+    bottom: 13%;
+
+    transform:
+        translateX(-50%);
+
+    border-radius: 50%;
+
+    background:
+        rgba(60,65,55,0.08);
+
+    filter: blur(35px);
+
+    pointer-events: none;
+
+    z-index: 1;
+
+}
+
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 700px) {
+
+    .top-brand {
+
+        left: 20px;
+
+        top: 22px;
+
+        font-size: 15px;
+
+    }
+
+
+    .top-label {
+
+        right: 20px;
+
+        top: 26px;
+
+        font-size: 7px;
+
+    }
+
+
+    .scroll-indicator {
+
+        right: 20px;
+
+        bottom: 25px;
+
+    }
+
+
+    .bottom-info {
+
+        left: 20px;
+
+        bottom: 25px;
+
+    }
+
+
+    .brand-watermark {
+
+        font-size: 25vw;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================
+     PREMIUM BACKGROUND
+===================================== -->
+
+<div class="ambient-glow"></div>
+
+
+<div class="brand-watermark">
+    ACORA
+</div>
+
+
+<!-- =====================================
+     BRAND UI
+===================================== -->
+
+<div class="top-brand">
+
+    ACORA
+
+    <span>
+        PURE ESSENTIALS
+    </span>
+
+</div>
+
+
+<div class="top-label">
+
+    BOTANICAL COLLECTION / 01
+
+</div>
+
+
+<!-- =====================================
+     SCROLL UI
+===================================== -->
+
+<div class="scroll-indicator">
+
+    <span>
+        SCROLL
+    </span>
+
+    <div class="scroll-line"></div>
+
+</div>
+
+
+<div class="bottom-info">
+
+    <span>
+        01
+    </span>
+
+    <span>
+        BOTANICAL ESSENCE
+    </span>
+
+</div>
+
+
+<!-- =====================================
+     BOTTLE REVEAL
+===================================== -->
+
+<section
+    class="reveal-section"
+    id="revealSection"
+>
+
+    <div class="reveal-sticky">
+
+        <div id="canvasHost"></div>
+
+    </div>
+
+</section>
+
+
+
+<!-- =====================================
+     THREE.JS IMPORT MAP
+===================================== -->
+
+<script type="importmap">
+
+{
+
+    "imports": {
+
+        "three":
+        "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js",
+
+        "three/addons/":
+        "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/"
+
+    }
+
+}
+
+</script>
+
+
+
+<!-- =====================================
+     THREE.JS
+===================================== -->
+
+<script type="module">
+
+import * as THREE
+    from 'three';
+
+import {
+    GLTFLoader
+} from
+    'three/addons/loaders/GLTFLoader.js';
+
+
+
+/* =====================================
+   ELEMENTS
+===================================== */
+
+const host =
+    document.getElementById(
+        "canvasHost"
+    );
+
+
+const section =
+    document.getElementById(
+        "revealSection"
+    );
+
+
+
+/* =====================================
+   RENDERER
+===================================== */
+
+const renderer =
+    new THREE.WebGLRenderer({
+
+        antialias: true,
+
+        alpha: true
+
+    });
+
+
+renderer.setPixelRatio(
+
+    Math.min(
+
+        window.devicePixelRatio,
+
+        2
+
+    )
+
+);
+
+
+renderer.localClippingEnabled =
+    true;
+
+
+host.appendChild(
+    renderer.domElement
+);
+
+
+
+/* =====================================
+   SCENE
+===================================== */
+
+const scene =
+    new THREE.Scene();
+
+
+
+/* =====================================
+   CAMERA
+===================================== */
+
+const camera =
+    new THREE.PerspectiveCamera(
+
+        35,
+
+        1,
+
+        0.1,
+
+        100
+
+    );
+
+
+
+/* =====================================
+   LIGHTING
+===================================== */
+
+const ambient =
+    new THREE.AmbientLight(
+
+        0xffffff,
+
+        0.7
+
+    );
+
+
+scene.add(
+    ambient
+);
+
+
+
+const key =
+    new THREE.DirectionalLight(
+
+        0xfff3e0,
+
+        1.2
+
+    );
+
+
+key.position.set(
+
+    3,
+
+    6,
+
+    4
+
+);
+
+
+scene.add(key);
+
+
+
+const fillLight =
+    new THREE.DirectionalLight(
+
+        0xdce8df,
+
+        0.45
+
+    );
+
+
+fillLight.position.set(
+
+    -4,
+
+    2,
+
+    -3
+
+);
+
+
+scene.add(fillLight);
+
+
+
+const rim =
+    new THREE.DirectionalLight(
+
+        0xffffff,
+
+        0.65
+
+    );
+
+
+rim.position.set(
+
+    0,
+
+    4,
+
+    -6
+
+);
+
+
+scene.add(rim);
+
+
+
+/* =====================================
+   EXTRA SOFT LIGHT
+===================================== */
+
+const softLight =
+    new THREE.PointLight(
+
+        0xfff8ec,
+
+        0.35,
+
+        20
+
+    );
+
+
+softLight.position.set(
+
+    0,
+
+    3,
+
+    5
+
+);
+
+
+scene.add(softLight);
+
+
+
+/* =====================================
+   CLIPPING PLANE
+===================================== */
+
+const clipPlane =
+
+    new THREE.Plane(
+
+        new THREE.Vector3(
+            0,
+            1,
+            0
+        ),
+
+        0
+
+    );
+
+
+
+/* =====================================
+   VARIABLES
+===================================== */
+
+let model;
+
+let bboxTop = 1;
+
+let bboxBottom = -1;
+
+
+
+/* =====================================
+   LOAD GLB
+===================================== */
+
+const loader =
+    new GLTFLoader();
+
+
+loader.load(
+
+    "bottle_3d_model_raw.glb",
+
+
+    /* =================================
+       SUCCESS
+    ================================= */
+
+    (gltf) => {
+
+
+        model =
+            gltf.scene;
+
+
+
+        /* =================================
+           BODY MATERIAL
+           
+           #e8d6c2
+        ================================= */
+
+        const bodyMat =
+
+            new THREE.MeshPhysicalMaterial({
+
+                color: 0xe8d6c2,
+
+                roughness: 0.16,
+
+                metalness: 0,
+
+                clearcoat: 1,
+
+                clearcoatRoughness: 0.06
+
+            });
+
+
+
+        /* =================================
+           CAP MATERIAL
+
+           #443932
+        ================================= */
+
+        const capMat =
+
+            new THREE.MeshStandardMaterial({
+
+                color: 0x443932,
+
+                roughness: 0.4,
+
+                metalness: 0.12
+
+            });
+
+
+
+        /* =================================
+           APPLY MATERIALS
+        ================================= */
+
+        model.traverse(
+
+            (obj) => {
+
+
+                if (!obj.isMesh) {
+
+                    return;
+
+                }
+
+
+
+                /*
+                   CAP
+                */
+
+                if (
+
+                    obj.name
+                        .toLowerCase()
+                        .includes("cap")
+
+                ) {
+
+                    obj.material =
+                        capMat;
+
+                }
+
+
+                /*
+                   BODY
+                */
+
+                else {
+
+                    obj.material =
+                        bodyMat;
+
+                }
+
+
+
+                /*
+                   CLIPPING
+                */
+
+                obj.material.clippingPlanes =
+
+                    [clipPlane];
+
+
+                obj.material.clipShadows =
+
+                    true;
+
+            }
+
+        );
+
+
+
+        /* =================================
+           ADD MODEL
+        ================================= */
+
+        scene.add(
+            model
+        );
+
+
+
+        /* =================================
+           BOUNDING BOX
+        ================================= */
+
+        const box =
+
+            new THREE.Box3()
+                .setFromObject(model);
+
+
+        const size =
+
+            new THREE.Vector3();
+
+
+        const center =
+
+            new THREE.Vector3();
+
+
+        box.getSize(size);
+
+        box.getCenter(center);
+
+
+        bboxTop =
+            box.max.y;
+
+
+        bboxBottom =
+            box.min.y;
+
+
+
+        /* =================================
+           CAMERA AUTO FRAME
+        ================================= */
+
+        const maxDim =
+
+            Math.max(
+
+                size.x,
+
+                size.y,
+
+                size.z
+
+            );
+
+
+        const dist =
+            maxDim * 1.85;
+
+
+        camera.position.set(
+
+            center.x,
+
+            center.y,
+
+            center.z +
+            dist
+
+        );
+
+
+        camera.lookAt(
+            center
+        );
+
+
+
+        updateReveal();
+
+        render();
+
+    },
+
+
+    undefined,
+
+
+    /* =================================
+       ERROR
+    ================================= */
+
+    (error) => {
+
+        console.error(
+
+            "Could not load bottle:",
+
+            error
+
+        );
+
+    }
+
+);
+
+
+
+/* =====================================
+   RESIZE
+===================================== */
+
+function resize() {
+
+    const width =
+        host.clientWidth;
+
+
+    const height =
+        host.clientHeight;
+
+
+    renderer.setSize(
+
+        width,
+
+        height
+
+    );
+
+
+    camera.aspect =
+        width / height;
+
+
+    camera.updateProjectionMatrix();
+
+
+    render();
+
+}
+
+
+
+/* =====================================
+   RENDER
+===================================== */
+
+function render() {
+
+    renderer.render(
+
+        scene,
+
+        camera
+
+    );
+
+}
+
+
+
+/* =====================================
+   SCROLL REVEAL
+===================================== */
+
+let ticking = false;
+
+
+function updateReveal() {
+
+    ticking = false;
+
+
+    if (!model) {
+
+        return;
+
+    }
+
+
+
+    const rect =
+        section.getBoundingClientRect();
+
+
+    const sectionHeight =
+
+        section.offsetHeight -
+
+        window.innerHeight;
+
+
+    let progress =
+
+        -rect.top /
+
+        sectionHeight;
+
+
+    progress =
+
+        Math.min(
+
+            Math.max(
+                progress,
+                0
+            ),
+
+            1
+
+        );
+
+
+
+    /* =================================
+       TOP → BOTTOM REVEAL
+    ================================= */
+
+    const revealY =
+
+        bboxTop -
+
+        progress *
+
+        (
+            bboxTop -
+            bboxBottom
+        );
+
+
+    clipPlane.constant =
+        -revealY;
+
+
+
+    /* =================================
+       360° ROTATION
+    ================================= */
+
+    model.rotation.y =
+
+        progress *
+
+        Math.PI *
+
+        2;
+
+
+
+    /* =================================
+       SUBTLE SCALE
+    ================================= */
+
+    const scale =
+
+        0.85 +
+
+        progress *
+
+        0.08;
+
+
+    model.scale.set(
+
+        scale,
+
+        scale,
+
+        scale
+
+    );
+
+
+    render();
+
+}
+
+
+
+/* =====================================
+   SCROLL EVENT
+===================================== */
+
+function onScroll() {
+
+    if (!ticking) {
+
+        requestAnimationFrame(
+            updateReveal
+        );
+
+        ticking = true;
+
+    }
+
+}
+
+
+window.addEventListener(
+
+    "scroll",
+
+    onScroll,
+
+    {
+        passive: true
+    }
+
+);
+
+
+window.addEventListener(
+
+    "resize",
+
+    resize
+
+);
+
+
+window.addEventListener(
+
+    "load",
+
+    resize
+
+);
+
+
+
+/* =====================================
+   INITIALIZE
+===================================== */
+
+resize();
+
+</script>
+
+
+</body>
+
+</html>
